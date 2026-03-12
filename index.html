@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barra Flow - Gestión Moderna de Bebidas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            /* Paleta Moderna Café y Verde */
+            --bg-color: #FDFCFB; /* Crema muy suave de fondo */
+            --primary-coffee: #6F4E37; /* Café Espresso */
+            --secondary-coffee: #A67B5B; /* Café con leche */
+            --primary-green: #27AE60; /* Verde Esmeralda vibrante */
+            --hover-green: #219150;
+            --text-dark: #3E2723;
+            --text-light: #FFFFFF;
+            --panel-bg: #FFFFFF;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif; /* Requiere importar fuente o usar una similar */
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Importar Poppins de Google Fonts para un look moderno */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        .main-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Header Estilizado */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--panel-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border-left: 8px solid var(--primary-coffee);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--primary-coffee);
+            font-weight: 600;
+        }
+
+        header h1 i {
+            margin-right: 10px;
+            color: var(--secondary-coffee);
+        }
+
+        /* Paneles Principales */
+        .panel {
+            background: var(--panel-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-header {
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #F0F0F0;
+        }
+
+        .panel-header h2 {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        /* Formulario de Pedido Moderno */
+        .order-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--secondary-coffee);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modern-input {
+            padding: 15px;
+            border: 2px solid #EEE;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: #FAFAFA;
+        }
+
+        .modern-input:focus {
+            outline: none;
+            border-color: var(--secondary-coffee);
+            background-color: #FFF;
+            box-shadow: 0 0 10px rgba(166, 123, 91, 0.1);
+        }
+
+        /* Botones Modernos */
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--hover-green);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-excel {
+            background-color: #E6F4EA; /* Verde muy pálido */
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+        }
+
+        .btn-excel:hover {
+            background-color: var(--primary-green);
+            color: white;
+        }
+
+        /* Sección de Status y Tabla */
+        .status-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .status-container { grid-template-columns: 1fr; }
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px; /* Espaciado entre filas para efecto flotante */
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            color: var(--secondary-coffee);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        tbody tr {
+            background-color: #FFF;
+            transition: var(--transition);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        tbody tr:hover {
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        td {
+            padding: 18px 15px;
+            border-top: 1px solid #F0F0F0;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        td:first-child { border-left: 1px solid #F0F0F0; border-radius: 12px 0 0 12px; }
+        td:last-child { border-right: 1px solid #F0F0F0; border-radius: 0 12px 12px 0; }
+
+        /* Estilos dinámicos para el Status (Píldoras de color) */
+        .status-pill {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        /* Colores específicos por status */
+        .status-ordenada { background-color: #E0F7FA; color: #006064; border: 1px solid #B2EBF2; }
+        .status-preparacion { background-color: #FFF3E0; color: #E65100; border: 1px solid #FFE0B2; }
+        .status-servida { background-color: #E8F5E9; color: #1B5E20; border: 1px solid #C8E6C9; }
+        .status-pagada { background-color: #EFEBE9; color: #4E342E; border: 1px solid #D7CCC8; }
+
+        .status-select-table {
+            border: none;
+            background: transparent;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* Panel de Corte de Caja */
+        .corte-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-coffee), var(--secondary-coffee));
+            color: white;
+        }
+
+        .corte-header h2 { color: white; border: none; }
+
+        .total-amount {
+            font-size: 3rem;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        .total-label {
+            font-size: 1rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <header>
+        <h1><i class="fas fa-mug-hot"></i>Barra Flow - Control</h1>
+        <div id="fecha-actual" style="color: var(--secondary-coffee); font-weight: 300;"></div>
+    </header>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2><i class="fas fa-plus-circle" style="color: var(--primary-green); margin-right: 10px;"></i>Registrar Nueva Bebida</h2>
+        </div>
+        <div class="order-form-grid">
+            <div class="form-group">
+                <label>Seleccionar Bebida</label>
+                <select id="selectBebida" class="modern-input" onchange="actualizarPrecio()">
+                    <option value="0" data-precio="0">Elige una bebida...</option>
+                    <option value="Café Americano" data-precio="35">Café Americano - $35</option>
+                    <option value="Capuchino" data-precio="45">Capuchino - $45</option>
+                    <option value="Latte Macchiato" data-precio="48">Latte Macchiato - $48</option>
+                    <option value="Té Matcha" data-precio="50">Té Matcha - $50</option>
+                    <option value="Smoothie Tropical" data-precio="55">Smoothie Tropical - $55</option>
+                    <option value="Limonada Menta" data-precio="30">Limonada Menta - $30</option>
+                    <option value="Carajillo" data-precio="85">Carajillo - $85</option>
+                    <option value="Cerveza Artesanal IPA" data-precio="75">Cerveza IPA - $75</option>
+                    <option value="Copa Vino Tinto" data-precio="95">Copa Vino Tinto - $95</option>
+                    <option value="Agua del Día" data-precio="25">Agua del Día - $25</option>
+                </select>
+            </div>
+            <div class="form-group" style="max-width: 150px;">
+                <label>Precio Unit.</label>
+                <input type="number" id="precioBebida" class="modern-input" readonly placeholder="$">
+            </div>
+            <div class="form-group" style="max-width: 120px;">
+                <label>Cantidad</label>
+                <input type="number" id="cantidadBebida" class="modern-input" value="1" min="1">
+            </div>
+            <button class="btn btn-primary" onclick="enviarABarra()">
+                <i class="fas fa-paper-plane"></i> Enviar a Barra
+            </button>
+        </div>
+    </div>
+
+    <div class="status-container">
+        <div class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-list-ul" style="color: var(--secondary-coffee); margin-right: 10px;"></i>Estatus de Comandas en Tiempo Real</h2>
+            </div>
+            <div class="table-wrapper">
+                <table id="tablaStatus">
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Bebida</th>
+                            <th>Cant.</th>
+                            <th>Total</th>
+                            <th>Estatus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTabla">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel corte-panel">
+            <div class="corte-header">
+                <h2>Corte de Caja</h2>
+            </div>
+            <div>
+                <div class="total-label">Total Acumulado</div>
+                <div class="total-amount">$<span id="totalCorte">0.00</span></div>
+            </div>
+            <button class="btn btn-excel" onclick="exportarExcel()">
+                <i class="fas fa-file-excel"></i> Exportar Reporte (.xlsx)
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Mostrar fecha actual en el header
+    document.getElementById('fecha-actual').innerText = new Date().toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    let pedidos = [];
+
+    function actualizarPrecio() {
+        const select = document.getElementById('selectBebida');
+        const precio = select.options[select.selectedIndex].getAttribute('data-precio');
+        const precioInput = document.getElementById('precioBebida');
+        if(precio > 0) {
+            precioInput.value = precio;
+        } else {
+            precioInput.value = '';
+        }
+    }
+
+    function enviarABarra() {
+        const select = document.getElementById('selectBebida');
+        const nombre = select.value;
+        const precioUnitario = parseFloat(document.getElementById('precioBebida').value);
+        const cantidad = parseInt(document.getElementById('cantidadBebida').value);
+        const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        if (nombre === "0" || isNaN(precioUnitario)) {
+            alert("⚠️ Por favor, selecciona una bebida válida.");
+            return;
+        }
+
+        const nuevoPedido = {
+            id: Date.now(),
+            hora,
+            nombre,
+            cantidad,
+            precioTotal: precioUnitario * cantidad,
+            status: "Ordenada" // Status inicial
+        };
+
+        pedidos.push(nuevoPedido);
+        renderizarTabla();
+        calcularTotal();
+        
+        // Resetear formulario
+        select.value = "0";
+        document.getElementById('precioBebida').value = "";
+        document.getElementById('cantidadBebida').value = 1;
+    }
+
+    // Función crucial para determinar la clase de color según el texto del status
+    function obtenerClaseStatus(status) {
+        switch (status) {
+            case 'Ordenada': return 'status-ordenada';
+            case 'Preparación': return 'status-preparacion';
+            case 'Servida': return 'status-servida';
+            case 'Pagada': return 'status-pagada';
+            default: return '';
+        }
+    }
+
+    function renderizarTabla() {
+        const cuerpo = document.getElementById('cuerpoTabla');
+        cuerpo.innerHTML = "";
+
+        // Renderizar de más reciente a más antiguo
+        [...pedidos].reverse().forEach(p => {
+            const claseColor = obtenerClaseStatus(p.status);
+            
+            const fila = `<tr>
+                <td>${p.hora}</td>
+                <td style="font-weight:600; color: var(--text-dark);">${p.nombre}</td>
+                <td>${p.cantidad}</td>
+                <td style="font-weight:600;">$${p.precioTotal.toFixed(2)}</td>
+                <td>
+                    <div class="status-pill ${claseColor}">
+                        <select class="status-select-table" onchange="cambiarStatus(${p.id}, this.value)">
+                            <option value="Ordenada" ${p.status === 'Ordenada' ? 'selected' : ''}>Ordenada</option>
+                            <option value="Preparación" ${p.status === 'Preparación' ? 'selected' : ''}>Preparación</option>
+                            <option value="Servida" ${p.status === 'Servida' ? 'selected' : ''}>Servida</option>
+                            <option value="Pagada" ${p.status === 'Pagada' ? 'selected' : ''}>Pagada</option>
+                        </select>
+                    </div>
+                </td>
+            </tr>`;
+            cuerpo.innerHTML += fila;
+        });
+    }
+
+    function cambiarStatus(id, nuevoStatus) {
+        const index = pedidos.findIndex(p => p.id === id);
+        if (index !== -1) {
+            pedidos[index].status = nuevoStatus;
+            // Volvemos a renderizar para que la "píldora" contenedora cambie de color
+            renderizarTabla(); 
+        }
+    }
+
+    function calcularTotal() {
+        const total = pedidos.reduce((sum, p) => sum + p.precioTotal, 0);
+        document.getElementById('totalCorte').innerText = total.toFixed(2);
+    }
+
+    function exportarExcel() {
+        if (pedidos.length === 0) {
+            alert("❌ No hay pedidos registrados para exportar.");
+            return;
+        }
+
+        const datosExportar = pedidos.map(p => ({
+            Hora: p.hora,
+            Bebida: p.nombre,
+            Cantidad: p.cantidad,
+            'Total ($)': p.precioTotal,
+            Estado: p.status
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(datosExportar);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Corte de Barra");
+        
+        const fechaParaNombre = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `Reporte_Barra_${fechaParaNombre}.xlsx`);
+    }
+</script>
+
+</body>
+</html>
